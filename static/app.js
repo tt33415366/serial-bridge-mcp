@@ -896,7 +896,7 @@
     const row = document.createElement("div");
     let cls = "ln dev";
     let prefix = "";
-    if (direction === ">>>") {
+    if (direction === "W") {
       if (who === "agent") {
         cls = "ln agent";
         prefix = "◆ agent  ";
@@ -904,7 +904,7 @@
         cls = "ln op";
         prefix = "▲ you  ";
       }
-    } else if (direction === "---") {
+    } else if (direction === "S") {
       cls = "ln sys";
     }
     row.className = cls;
@@ -969,7 +969,7 @@
       tstamp,
       order: retainedLineSequence++,
     };
-    if (direction === "<<<") {
+    if (direction === "R") {
       item.capture = options.capture || null;
       state.tail.push(item);
       if (state.tail.length > OMITTED_TAIL_LIMIT) {
@@ -2080,12 +2080,12 @@
     const el = terms[slot];
     if (!el) return;
     const capture =
-      direction === "<<<"
+      direction === "R"
         ? Object.prototype.hasOwnProperty.call(options, "capture")
           ? options.capture
           : openCaptures[target]
         : null;
-    const detachable = direction === "<<<" || direction === ">>>" || direction === "---";
+    const detachable = direction === "R" || direction === "W" || direction === "S";
     if (detachable && !options.replaying && !paneIsFollowing(slot)) {
       rememberOmittedLine(slot, target, direction, text, who, tstamp, { capture });
       return;
@@ -2194,12 +2194,12 @@
       if (msg.type === "trace") recordTraceEntry(msg);
       if (msg.type === "system") {
         for (const target of slotTargets) {
-          appendLine(target, "---", msg.text, "system", "");
+          appendLine(target, "S", msg.text, "system", "");
         }
       }
       if (msg.type === "ack" && msg.error) {
         setPill(msg.error, "err");
-        appendLine(slotTargets[0], "---", msg.error, "system", "");
+        appendLine(slotTargets[0], "S", msg.error, "system", "");
       }
     };
   }
@@ -2214,7 +2214,7 @@
     const data = await res.json();
     if (!data.ok) {
       setPill(data.error || "mode failed", "err");
-      appendLine(slotTargets[0], "---", data.error || "mode failed", "system", "");
+      appendLine(slotTargets[0], "S", data.error || "mode failed", "system", "");
     }
     applyStatus(await (await fetch("/api/status")).json());
     if (data.ok && data.all_open === false) {
@@ -2223,7 +2223,7 @@
         .map(([name, port]) => `${name}: ${port.error}`)
         .join("; ");
       setPill("Bridge Mode: some ports not open", "warn");
-      appendLine(slotTargets[0], "---", `Not open - ${failed}`, "system", "");
+      appendLine(slotTargets[0], "S", `Not open - ${failed}`, "system", "");
     }
     await refreshPorts();
   }

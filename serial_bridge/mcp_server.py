@@ -76,7 +76,7 @@ async def serial_tail(
     n: int = TAIL_DEFAULT_N,
     with_timestamps: bool = False,
 ) -> dict[str, Any]:
-    """Return a Tail of the current Session Log: last n lines (default 40, max 200) for one Target, each reduced to direction (<<< rx, >>> tx) and text; with_timestamps adds HH:MM:SS.mmm. The whole file is log_url from serial_status, not this tool. Address the console with `dut` (DUT Name) and `target` (Target Name), both required; a Target Name is unique only within its DUT, so linux in two DUTs are different consoles. The result echoes `dut` and `target`."""
+    """Return a Tail of the current Session Log: last n lines (default 40, max 200) for one Target, each reduced to direction (R rx, W tx, S system) and text; with_timestamps adds HH:MM:SS.mmm. The whole file is log_url from serial_status, not this tool. Address the console with `dut` (DUT Name) and `target` (Target Name), both required; a Target Name is unique only within its DUT, so linux in two DUTs are different consoles. The result echoes `dut` and `target`."""
     hub = _get_hub()
     result = await offload(hub.tail, dut, target, n, with_timestamps)
     await offload(

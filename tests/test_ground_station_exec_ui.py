@@ -398,11 +398,11 @@ class GroundStationExecUiTest(unittest.TestCase):
     cmd: "uname -a", ts: "10:20:30.000",
   });
   send({
-    type: "line", target: "linux", direction: ">>>", who: "agent",
+    type: "line", target: "linux", direction: "W", who: "agent",
     text: "uname -a", ts: "10:20:30.001",
   });
   send({
-    type: "line", target: "linux", direction: "<<<",
+    type: "line", target: "linux", direction: "R",
     text: "Linux target", ts: "10:20:30.002",
   });
   send({
@@ -444,11 +444,11 @@ class GroundStationExecUiTest(unittest.TestCase):
     returned_bytes: 44, returned_total: 44,
   });
   send({
-    type: "line", target: "rtos", direction: ">>>", who: "agent",
+    type: "line", target: "rtos", direction: "W", who: "agent",
     text: "reboot", ts: "10:20:31.000",
   });
   send({
-    type: "line", target: "rtos", direction: ">>>", who: "user",
+    type: "line", target: "rtos", direction: "W", who: "user",
     text: "status", ts: "10:20:32.000",
   });
   send({
@@ -504,7 +504,7 @@ class GroundStationExecUiTest(unittest.TestCase):
     holder1: holder("slot1").textContent,
   };
   send({
-    type: "line", target: "linux", direction: ">>>", who: "agent",
+    type: "line", target: "linux", direction: "W", who: "agent",
     text: "temporary send", ts: "10:00:03.000",
   });
   agentLogEntries = [{
@@ -573,9 +573,9 @@ class GroundStationExecUiTest(unittest.TestCase):
         result = run_ui_scenario(
             """
   send({ type: "exec", phase: "start", id: 17, target: "linux" });
-  send({ type: "line", target: "linux", direction: ">>>", who: "agent", text: "run" });
-  send({ type: "line", target: "linux", direction: "<<<", text: "device output" });
-  send({ type: "line", target: "linux", direction: ">>>", who: "user", text: "barge" });
+  send({ type: "line", target: "linux", direction: "W", who: "agent", text: "run" });
+  send({ type: "line", target: "linux", direction: "R", text: "device output" });
+  send({ type: "line", target: "linux", direction: "W", who: "user", text: "barge" });
   send({
     type: "exec", phase: "end", id: 17, target: "linux",
     ended_by: "idle", ms: 1240, bytes: 3174, truncated: true, ok: true,
@@ -633,7 +633,7 @@ class GroundStationExecUiTest(unittest.TestCase):
             """
   await nextTurn();
   send({ type: "exec", phase: "start", id: 18, target: "linux", cmd: "probe" });
-  send({ type: "line", target: "linux", direction: "<<<", text: "output" });
+  send({ type: "line", target: "linux", direction: "R", text: "output" });
   send({
     type: "exec", phase: "end", id: 18, target: "linux",
     ended_by: "mystery", ms: 10, bytes: 2, truncated: false, ok: false,
@@ -676,8 +676,8 @@ class GroundStationExecUiTest(unittest.TestCase):
         result = run_ui_scenario(
             """
   for (let index = 0; index < 505; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `linux-${index}` });
-    send({ type: "line", target: "rtos", direction: "<<<", text: `rtos-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `linux-${index}` });
+    send({ type: "line", target: "rtos", direction: "R", text: `rtos-${index}` });
   }
   document.getElementById("live-depth-500").dispatch("click");
   return {
@@ -739,14 +739,14 @@ class GroundStationExecUiTest(unittest.TestCase):
   send({ type: "exec", phase: "start", id: 71, target: "linux", cmd: "stream" });
   for (let index = 0; index < 500; index += 1) {
     send({
-      type: "line", target: "linux", direction: "<<<",
+      type: "line", target: "linux", direction: "R",
       text: `line-${index}`,
     });
   }
   const before = childrenReads;
   for (let index = 0; index < 12; index += 1) {
     send({
-      type: "line", target: "linux", direction: "<<<",
+      type: "line", target: "linux", direction: "R",
       text: `trim-${index}`,
     });
   }
@@ -782,8 +782,8 @@ class GroundStationExecUiTest(unittest.TestCase):
   rtos.scrollHeight = 200;
   rtos.scrollTop = 68;
   rtos.dispatch("scroll");
-  send({ type: "line", target: "linux", direction: "<<<", text: "linux-paused" });
-  send({ type: "line", target: "rtos", direction: "<<<", text: "rtos-live" });
+  send({ type: "line", target: "linux", direction: "R", text: "linux-paused" });
+  send({ type: "line", target: "rtos", direction: "R", text: "rtos-live" });
   return {
     linuxRows: linux.children.length,
     linuxText: linux.textContent,
@@ -807,7 +807,7 @@ class GroundStationExecUiTest(unittest.TestCase):
   linux.scrollHeight = 200;
   linux.scrollTop = 40;
   linux.dispatch("scroll");
-  send({ type: "line", target: "linux", direction: "<<<", text: "hidden-while-detached" });
+  send({ type: "line", target: "linux", direction: "R", text: "hidden-while-detached" });
   submitCmd(0, "uname -a");
   flushFrames();
   const afterSubmit = {
@@ -815,7 +815,7 @@ class GroundStationExecUiTest(unittest.TestCase):
     wsSent: wsSent.slice(),
   };
   send({
-    type: "line", target: "linux", direction: ">>>", who: "user",
+    type: "line", target: "linux", direction: "W", who: "user",
     text: "uname -a",
   });
   return {
@@ -845,7 +845,7 @@ class GroundStationExecUiTest(unittest.TestCase):
   linux.scrollTop = 40;
   linux.dispatch("scroll");
   submitCmd(0, "   ");
-  send({ type: "line", target: "linux", direction: "<<<", text: "still-hidden" });
+  send({ type: "line", target: "linux", direction: "R", text: "still-hidden" });
   return {
     text: linux.textContent,
     wsCount: wsSent.length,
@@ -872,7 +872,7 @@ class GroundStationExecUiTest(unittest.TestCase):
   rtos.dispatch("scroll");
   submitCmd(0, "only-linux");
   flushFrames();
-  send({ type: "line", target: "rtos", direction: "<<<", text: "rtos-still-paused" });
+  send({ type: "line", target: "rtos", direction: "R", text: "rtos-still-paused" });
   return {
     linuxText: linux.textContent,
     rtosText: rtos.textContent,
@@ -895,7 +895,7 @@ class GroundStationExecUiTest(unittest.TestCase):
   linux.dispatch("scroll");
   input.value = "not yet";
   input.dispatch("input");
-  send({ type: "line", target: "linux", direction: "<<<", text: "typed-but-detached" });
+  send({ type: "line", target: "linux", direction: "R", text: "typed-but-detached" });
   return {
     text: linux.textContent,
     wsCount: wsSent.length,
@@ -923,7 +923,7 @@ class GroundStationExecUiTest(unittest.TestCase):
   };
   submitCmd(0, "reboot");
   flushFrames();
-  send({ type: "line", target: "linux", direction: "<<<", text: "after-failed-send" });
+  send({ type: "line", target: "linux", direction: "R", text: "after-failed-send" });
   return {
     text: linux.textContent,
     sendRequests: fetchRequests.filter((request) => request.url === "/api/send"),
@@ -1006,7 +1006,7 @@ class GroundStationExecUiTest(unittest.TestCase):
         result = run_ui_scenario(
             """
   await nextTurn();
-  send({ type: "line", target: "linux", direction: "<<<", text: "row" });
+  send({ type: "line", target: "linux", direction: "R", text: "row" });
   flushFrames();
   const screen = term("slot0");
   const row = screen.children[0];
@@ -1032,7 +1032,7 @@ class GroundStationExecUiTest(unittest.TestCase):
         result = run_ui_scenario(
             """
   await nextTurn();
-  send({ type: "line", target: "linux", direction: "<<<", text: "selectable" });
+  send({ type: "line", target: "linux", direction: "R", text: "selectable" });
   flushFrames();
   const input = composer(0).querySelector("input");
   input.value = "abc";
@@ -1061,7 +1061,7 @@ class GroundStationExecUiTest(unittest.TestCase):
         result = run_ui_scenario(
             """
   await nextTurn();
-  send({ type: "line", target: "linux", direction: "<<<", text: "selectable" });
+  send({ type: "line", target: "linux", direction: "R", text: "selectable" });
   flushFrames();
   const input = composer(0).querySelector("input");
   input.value = "abc";
@@ -1162,22 +1162,22 @@ class GroundStationExecUiTest(unittest.TestCase):
   await nextTurn();
   const linux = term("slot0");
   send({ type: "exec", phase: "start", id: 11, target: "linux", cmd: "capture" });
-  send({ type: "line", target: "linux", direction: "<<<", text: "captured-device" });
+  send({ type: "line", target: "linux", direction: "R", text: "captured-device" });
   send({
     type: "exec", phase: "end", id: 11, target: "linux",
     ended_by: "idle", ms: 8, bytes: 15, truncated: false, ok: true,
   });
   for (let index = 0; index < 300; index += 1) {
-    send({ type: "line", target: "linux", direction: "---", text: `tail-${index}` });
+    send({ type: "line", target: "linux", direction: "S", text: `tail-${index}` });
   }
   flushFrames();
   const execNode = document.getElementById("spine-body").children[0];
   execNode.dispatch("click");
-  send({ type: "line", target: "linux", direction: "<<<", text: "paused-after-jump" });
+  send({ type: "line", target: "linux", direction: "R", text: "paused-after-jump" });
   const afterJumpText = linux.textContent;
   submitCmd(0, "barge");
   flushFrames();
-  send({ type: "line", target: "linux", direction: "<<<", text: "live-after-submit" });
+  send({ type: "line", target: "linux", direction: "R", text: "live-after-submit" });
   return {
     afterJumpText,
     finalText: linux.textContent,
@@ -1198,7 +1198,7 @@ class GroundStationExecUiTest(unittest.TestCase):
   linux.scrollTop = 40;
   linux.dispatch("scroll");
   for (let index = 0; index < 1001; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `omitted-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `omitted-${index}` });
   }
   const detached = { rows: linux.children.length, text: linux.textContent };
   linux.scrollTop = 100;
@@ -1234,7 +1234,7 @@ class GroundStationExecUiTest(unittest.TestCase):
   linux.scrollTop = 40;
   linux.dispatch("scroll");
   send({
-    type: "line", target: "linux", direction: "<<<",
+    type: "line", target: "linux", direction: "R",
     text: "omitted-while-detached",
   });
   const textBefore = linux.textContent;
@@ -1265,11 +1265,11 @@ class GroundStationExecUiTest(unittest.TestCase):
   linux.scrollTop = 40;
   linux.dispatch("scroll");
   send({
-    type: "line", target: "linux", direction: ">>>", who: "agent",
+    type: "line", target: "linux", direction: "W", who: "agent",
     text: "paused-agent-write", ts: "10:00:00.001",
   });
   send({
-    type: "line", target: "linux", direction: "---",
+    type: "line", target: "linux", direction: "S",
     text: "paused-system-row", ts: "10:00:00.002",
   });
   const detached = {
@@ -1305,7 +1305,7 @@ class GroundStationExecUiTest(unittest.TestCase):
   linux.dispatch("scroll");
   for (let index = 0; index < 201; index += 1) {
     send({
-      type: "line", target: "linux", direction: ">>>", who: "user",
+      type: "line", target: "linux", direction: "W", who: "user",
       text: `write-${index}`,
     });
   }
@@ -1337,19 +1337,19 @@ class GroundStationExecUiTest(unittest.TestCase):
   linux.scrollTop = 40;
   linux.dispatch("scroll");
   send({
-    type: "line", target: "linux", direction: ">>>", who: "agent",
+    type: "line", target: "linux", direction: "W", who: "agent",
     text: "agent-third", ts: "10:00:00.003",
   });
   send({
-    type: "line", target: "linux", direction: "<<<",
+    type: "line", target: "linux", direction: "R",
     text: "device-first", ts: "10:00:00.001",
   });
   send({
-    type: "line", target: "linux", direction: "---",
+    type: "line", target: "linux", direction: "S",
     text: "system-second", ts: "10:00:00.002",
   });
   send({
-    type: "line", target: "linux", direction: "<<<",
+    type: "line", target: "linux", direction: "R",
     text: "device-fourth", ts: "10:00:00.004",
   });
   linux.scrollTop = 100;
@@ -1375,9 +1375,9 @@ class GroundStationExecUiTest(unittest.TestCase):
   linux.scrollHeight = 200;
   linux.scrollTop = 40;
   linux.dispatch("scroll");
-  send({ type: "line", target: "linux", direction: ">>>", who: "user", text: "missing-write" });
-  send({ type: "line", target: "linux", direction: "<<<", text: "missing-device" });
-  send({ type: "line", target: "linux", direction: "---", text: "missing-system" });
+  send({ type: "line", target: "linux", direction: "W", who: "user", text: "missing-write" });
+  send({ type: "line", target: "linux", direction: "R", text: "missing-device" });
+  send({ type: "line", target: "linux", direction: "S", text: "missing-system" });
   linux.scrollTop = 100;
   linux.dispatch("scroll");
   const missing = linux.children.map((child) => child.textContent);
@@ -1388,15 +1388,15 @@ class GroundStationExecUiTest(unittest.TestCase):
   linux.scrollTop = 40;
   linux.dispatch("scroll");
   send({
-    type: "line", target: "linux", direction: ">>>", who: "user",
+    type: "line", target: "linux", direction: "W", who: "user",
     text: "equal-write", ts: "10:00:00.001",
   });
   send({
-    type: "line", target: "linux", direction: "<<<",
+    type: "line", target: "linux", direction: "R",
     text: "equal-device", ts: "10:00:00.001",
   });
   send({
-    type: "line", target: "linux", direction: "---",
+    type: "line", target: "linux", direction: "S",
     text: "equal-system", ts: "10:00:00.001",
   });
   linux.scrollTop = 100;
@@ -1424,12 +1424,12 @@ class GroundStationExecUiTest(unittest.TestCase):
   linux.scrollTop = 40;
   linux.dispatch("scroll");
   send({
-    type: "line", target: "linux", direction: ">>>", who: "user",
+    type: "line", target: "linux", direction: "W", who: "user",
     text: "write-latest", ts: "10:00:00.003",
   });
-  send({ type: "line", target: "linux", direction: "<<<", text: "device-no-ts" });
+  send({ type: "line", target: "linux", direction: "R", text: "device-no-ts" });
   send({
-    type: "line", target: "linux", direction: "---",
+    type: "line", target: "linux", direction: "S",
     text: "system-earliest", ts: "10:00:00.001",
   });
   linux.scrollTop = 100;
@@ -1459,7 +1459,7 @@ class GroundStationExecUiTest(unittest.TestCase):
     returned_bytes: 48, returned_total: 48,
   });
   send({
-    type: "line", target: "linux", direction: ">>>", who: "agent",
+    type: "line", target: "linux", direction: "W", who: "agent",
     text: "record-once", ts: "10:00:00.001",
   });
   const body = document.getElementById("spine-body");
@@ -1504,7 +1504,7 @@ class GroundStationExecUiTest(unittest.TestCase):
     cmd: "capture later", ts: "10:00:00.000",
   });
   send({
-    type: "line", target: "linux", direction: "<<<",
+    type: "line", target: "linux", direction: "R",
     text: "delayed output", ts: "10:00:00.001",
   });
   send({
@@ -1557,7 +1557,7 @@ class GroundStationExecUiTest(unittest.TestCase):
   linux.scrollTop = 40;
   linux.dispatch("scroll");
   send({
-    type: "line", target: "linux", direction: "<<<",
+    type: "line", target: "linux", direction: "R",
     text: "pre-capture-device", ts: "10:00:00.001",
   });
   send({
@@ -1590,7 +1590,7 @@ class GroundStationExecUiTest(unittest.TestCase):
     cmd: "flood", ts: "10:00:00.000",
   });
   send({
-    type: "line", target: "linux", direction: "<<<",
+    type: "line", target: "linux", direction: "R",
     text: "pre-detach-0", ts: "10:00:00.001",
   });
   linux.clientHeight = 100;
@@ -1598,13 +1598,13 @@ class GroundStationExecUiTest(unittest.TestCase):
   linux.scrollTop = 40;
   linux.dispatch("scroll");
   for (let index = 0; index < 40; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `flood-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `flood-${index}` });
   }
   send({
     type: "exec", phase: "end", id: 55, target: "linux",
     ended_by: "idle", ms: 5, bytes: 40, truncated: false, ok: true,
   });
-  send({ type: "line", target: "linux", direction: "---", text: "after-capture-system" });
+  send({ type: "line", target: "linux", direction: "S", text: "after-capture-system" });
   linux.scrollTop = 100;
   linux.dispatch("scroll");
   const execNode = document.getElementById("spine-body").children[0];
@@ -1658,23 +1658,23 @@ class GroundStationExecUiTest(unittest.TestCase):
     cmd: "one-liner", ts: "10:00:00.000",
   });
   send({
-    type: "line", target: "linux", direction: "<<<",
+    type: "line", target: "linux", direction: "R",
     text: "capture-line-0", ts: "10:00:00.001",
   });
   for (let index = 0; index < 499; index += 1) {
-    send({ type: "line", target: "linux", direction: "---", text: `filler-${index}` });
+    send({ type: "line", target: "linux", direction: "S", text: `filler-${index}` });
   }
   linux.clientHeight = 100;
   linux.scrollHeight = 200;
   linux.scrollTop = 40;
   linux.dispatch("scroll");
-  send({ type: "line", target: "linux", direction: "<<<", text: "buffered-into-capture" });
+  send({ type: "line", target: "linux", direction: "R", text: "buffered-into-capture" });
   send({
     type: "exec", phase: "end", id: 9, target: "linux",
     ended_by: "idle", ms: 5, bytes: 14, truncated: false, ok: true,
   });
   for (let index = 0; index < 201; index += 1) {
-    send({ type: "line", target: "linux", direction: ">>>", who: "user", text: `write-${index}` });
+    send({ type: "line", target: "linux", direction: "W", who: "user", text: `write-${index}` });
   }
   linux.scrollTop = 100;
   linux.dispatch("scroll");
@@ -1711,7 +1711,7 @@ class GroundStationExecUiTest(unittest.TestCase):
   document.getElementById("live-depth-500").dispatch("click");
   const linux = term("slot0");
   for (let index = 0; index < 490; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `visible-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `visible-${index}` });
   }
   flushFrames();
   linux.clientHeight = 100;
@@ -1719,7 +1719,7 @@ class GroundStationExecUiTest(unittest.TestCase):
   linux.scrollTop = 40;
   linux.dispatch("scroll");
   for (let index = 0; index < 40; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `omitted-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `omitted-${index}` });
   }
   linux.scrollTop = 100;
   linux.dispatch("scroll");
@@ -1754,7 +1754,7 @@ class GroundStationExecUiTest(unittest.TestCase):
   linux.scrollTop = 40;
   linux.dispatch("scroll");
   for (let index = 0; index < 40; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `cycle1-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `cycle1-${index}` });
   }
   linux.scrollTop = 100;
   linux.dispatch("scroll");
@@ -1762,7 +1762,7 @@ class GroundStationExecUiTest(unittest.TestCase):
   linux.scrollTop = 40;
   linux.dispatch("scroll");
   for (let index = 0; index < 40; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `cycle2-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `cycle2-${index}` });
   }
   linux.scrollTop = 100;
   linux.dispatch("scroll");
@@ -1798,7 +1798,7 @@ class GroundStationExecUiTest(unittest.TestCase):
   send({ type: "exec", phase: "start", id: 51, target: "linux", cmd: "stream" });
   for (let index = 0; index < 75010; index += 1) {
     send({
-      type: "line", target: "linux", direction: "<<<",
+      type: "line", target: "linux", direction: "R",
       text: `line-${index}`,
     });
   }
@@ -1824,8 +1824,8 @@ class GroundStationExecUiTest(unittest.TestCase):
   send({
     type: "line",
     items: [
-      { target: "linux", direction: "<<<", text: "first", ts: "1" },
-      { target: "linux", direction: "<<<", text: "second", ts: "2" },
+      { target: "linux", direction: "R", text: "first", ts: "1" },
+      { target: "linux", direction: "R", text: "second", ts: "2" },
     ],
   });
   flushFrames();
@@ -1847,7 +1847,7 @@ class GroundStationExecUiTest(unittest.TestCase):
   const before = layoutReads;
   const beforeRows = rowLayoutReads;
   for (let index = 0; index < 500; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `line-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `line-${index}` });
   }
   const duringBurst = layoutReads - before;
   const rowsDuringBurst = rowLayoutReads - beforeRows;
@@ -1878,14 +1878,14 @@ class GroundStationExecUiTest(unittest.TestCase):
   const linux = term("slot0");
   linux.clientHeight = 50;
   for (let index = 0; index < 60; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `seed-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `seed-${index}` });
   }
   flushFrames();
   for (let index = 0; index < 40; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `flood-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `flood-${index}` });
   }
   linux.dispatch("scroll");
-  send({ type: "line", target: "linux", direction: "<<<", text: "after-stale-scroll" });
+  send({ type: "line", target: "linux", direction: "R", text: "after-stale-scroll" });
   flushFrames();
   return {
     rows: linux.children.length,
@@ -1905,15 +1905,15 @@ class GroundStationExecUiTest(unittest.TestCase):
   const linux = term("slot0");
   linux.clientHeight = 50;
   for (let index = 0; index < 90; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `seed-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `seed-${index}` });
   }
   flushFrames();
   for (let index = 0; index < 10; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `flood-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `flood-${index}` });
   }
   linux.scrollTop = 10;
   linux.dispatch("scroll");
-  send({ type: "line", target: "linux", direction: "<<<", text: "after-user-scroll" });
+  send({ type: "line", target: "linux", direction: "R", text: "after-user-scroll" });
   const rowsAfterDetach = linux.children.length;
   // A pane that has just detached may still be sitting in pendingScrolls from
   // auto-scrolls scheduled before the detach. The queued rAF flush must not
@@ -1921,7 +1921,7 @@ class GroundStationExecUiTest(unittest.TestCase):
   // reattach it, defeating the detach.
   flushFrames();
   linux.dispatch("scroll");
-  send({ type: "line", target: "linux", direction: "<<<", text: "after-flush-scroll" });
+  send({ type: "line", target: "linux", direction: "R", text: "after-flush-scroll" });
   return {
     rowsAfterDetach,
     rows: linux.children.length,
@@ -1941,12 +1941,12 @@ class GroundStationExecUiTest(unittest.TestCase):
         result = run_ui_scenario(
             """
   for (let index = 0; index < 75000; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `fill-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `fill-${index}` });
   }
   flushFrames();
   const before = childrenReads;
   for (let index = 0; index < 200; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `trim-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `trim-${index}` });
   }
   flushFrames();
   return {
@@ -2043,14 +2043,14 @@ class GroundStationExecUiTest(unittest.TestCase):
         result = run_ui_scenario(
             """
   send({ type: "exec", phase: "start", id: 21, target: "linux" });
-  send({ type: "line", target: "linux", direction: "<<<", text: "before clear" });
+  send({ type: "line", target: "linux", direction: "R", text: "before clear" });
   document.getElementById("btn-clear").dispatch("click");
   const afterClear = {
     holderText: holder("slot0").textContent,
     holderClass: holder("slot0").className,
     termChildren: term("slot0").children.length,
   };
-  send({ type: "line", target: "linux", direction: "<<<", text: "after clear" });
+  send({ type: "line", target: "linux", direction: "R", text: "after clear" });
   send({
     type: "exec", phase: "end", id: 21, target: "linux",
     ended_by: "idle", ms: 20, bytes: 11, truncated: false, ok: true,
@@ -2085,11 +2085,11 @@ class GroundStationExecUiTest(unittest.TestCase):
     cmd: "svc_rec fstop 0x3f", ts: "10:00:00.000",
   });
   send({
-    type: "line", target: "rtos", direction: ">>>", who: "agent",
+    type: "line", target: "rtos", direction: "W", who: "agent",
     text: "svc_rec fstop 0x3f", ts: "10:00:00.001",
   });
   send({
-    type: "line", target: "rtos", direction: "<<<",
+    type: "line", target: "rtos", direction: "R",
     text: "ok", ts: "10:00:00.002",
   });
   send({
@@ -2133,7 +2133,7 @@ class GroundStationExecUiTest(unittest.TestCase):
     cmd: "dmesg", ts: "10:00:00.000",
   });
   send({
-    type: "line", target: "linux", direction: "<<<", text: "boot ok",
+    type: "line", target: "linux", direction: "R", text: "boot ok",
   });
   send({
     type: "exec", phase: "end", id: 4, target: "linux",
@@ -2157,7 +2157,7 @@ class GroundStationExecUiTest(unittest.TestCase):
     cmd: "before clear", ts: "10:00:00.000",
   });
   send({
-    type: "line", target: "linux", direction: "<<<", text: "visible",
+    type: "line", target: "linux", direction: "R", text: "visible",
   });
   send({
     type: "exec", phase: "end", id: 21, target: "linux",
@@ -2585,8 +2585,8 @@ class GroundStationExecUiTest(unittest.TestCase):
       } },
     ],
   });
-  send({ type: "line", target: "other-dut-line", direction: "<<<", text: "stray-output" });
-  send({ type: "line", target: "beta/linux", direction: "<<<", text: "own-output" });
+  send({ type: "line", target: "other-dut-line", direction: "R", text: "stray-output" });
+  send({ type: "line", target: "beta/linux", direction: "R", text: "own-output" });
   return { text: term("slot0").textContent };
 """,
             local_storage={"serial-bridge.focused-dut": "beta"},
@@ -2611,7 +2611,7 @@ class GroundStationExecUiTest(unittest.TestCase):
   };
   const rowTexts = (slot) => term(slot).children.map((row) => row.textContent);
   const lineFor = (dut, target, text) =>
-    send({ type: "line", dut, target, direction: "<<<", text, ts: "10:00:00.000" });
+    send({ type: "line", dut, target, direction: "R", text, ts: "10:00:00.000" });
 """
 
     def test_line_for_an_unfocused_dut_is_not_rendered_in_the_focused_pane(self):
@@ -2731,7 +2731,7 @@ class GroundStationExecUiTest(unittest.TestCase):
             + """
   await nextTurn();
   send(statusFor(both));
-  send({ type: "line", target: "linux", direction: "<<<", text: "legacy", ts: "10:00:00.000" });
+  send({ type: "line", target: "linux", direction: "R", text: "legacy", ts: "10:00:00.000" });
   const live = rowTexts("slot0");
   await focusTab(1);
   await focusTab(0);
@@ -2969,8 +2969,8 @@ class GroundStationExecUiTest(unittest.TestCase):
       rtos: { name: "rtos", title: "RTOS", com: "COM6", baud: 115200, open: false },
     },
   });
-  send({ type: "line", target: "linux", direction: "<<<", text: "left-linux" });
-  send({ type: "line", target: "rtos", direction: "<<<", text: "right-rtos" });
+  send({ type: "line", target: "linux", direction: "R", text: "left-linux" });
+  send({ type: "line", target: "rtos", direction: "R", text: "right-rtos" });
   send({
     type: "status",
     mode: "crt",
@@ -2978,7 +2978,7 @@ class GroundStationExecUiTest(unittest.TestCase):
       rtos: { name: "rtos", title: "RTOS", com: "COM6", baud: 115200, open: false },
     },
   });
-  send({ type: "line", target: "rtos", direction: "<<<", text: "rtos-after" });
+  send({ type: "line", target: "rtos", direction: "R", text: "rtos-after" });
   return {
     slot0: term("slot0").textContent,
     slot1: term("slot1").textContent,
@@ -3003,8 +3003,8 @@ class GroundStationExecUiTest(unittest.TestCase):
       rtos: { name: "rtos", title: "RTOS", com: "COM6", baud: 115200, open: false },
     },
   });
-  send({ type: "line", target: "linux", direction: "<<<", text: "left-linux" });
-  send({ type: "line", target: "rtos", direction: "<<<", text: "right-rtos" });
+  send({ type: "line", target: "linux", direction: "R", text: "left-linux" });
+  send({ type: "line", target: "rtos", direction: "R", text: "right-rtos" });
   send({
     type: "status",
     mode: "crt",
@@ -3029,7 +3029,7 @@ class FollowedWindowTest(unittest.TestCase):
             """
   document.getElementById("live-depth-500").dispatch("click");
   for (let index = 0; index < 620; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `line-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `line-${index}` });
   }
   flushFrames();
   const rows = term("slot0").children;
@@ -3055,11 +3055,11 @@ class FollowedWindowTest(unittest.TestCase):
         result = run_ui_scenario(
             """
   for (let index = 0; index < 300; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `linux-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `linux-${index}` });
   }
   const afterLinuxFlood = term("slot1").children.length;
   for (let index = 0; index < 300; index += 1) {
-    send({ type: "line", target: "rtos", direction: "<<<", text: `rtos-${index}` });
+    send({ type: "line", target: "rtos", direction: "R", text: `rtos-${index}` });
   }
   flushFrames();
   return {
@@ -3083,7 +3083,7 @@ class FollowedWindowTest(unittest.TestCase):
             """
   const linux = term("slot0");
   for (let index = 0; index < 240; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `visible-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `visible-${index}` });
   }
   flushFrames();
   linux.clientHeight = 100;
@@ -3091,7 +3091,7 @@ class FollowedWindowTest(unittest.TestCase):
   linux.scrollTop = 40;
   linux.dispatch("scroll");
   for (let index = 0; index < 40; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `omitted-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `omitted-${index}` });
   }
   linux.scrollTop = 100;
   linux.dispatch("scroll");
@@ -3125,7 +3125,7 @@ class FollowedWindowTest(unittest.TestCase):
         result = run_ui_scenario(
             """
   for (let index = 0; index < 620; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `line-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `line-${index}` });
   }
   flushFrames();
   const before = {
@@ -3156,7 +3156,7 @@ class FollowedWindowTest(unittest.TestCase):
             """
   send({ type: "exec", phase: "start", id: 5, target: "linux", cmd: "stream" });
   for (let index = 0; index < 300; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `cap-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `cap-${index}` });
   }
   flushFrames();
   const running = {
@@ -3205,14 +3205,14 @@ class FollowedWindowTest(unittest.TestCase):
   await nextTurn();
   send({ type: "exec", phase: "start", id: 7, target: "linux", cmd: "dmesg" });
   for (let index = 0; index < 50; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `cap-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `cap-${index}` });
   }
   send({
     type: "exec", phase: "end", id: 7, target: "linux",
     ended_by: "idle", ms: 12, bytes: 50, truncated: false, ok: true,
   });
   for (let index = 0; index < 200; index += 1) {
-    send({ type: "line", target: "linux", direction: "---", text: `filler-${index}` });
+    send({ type: "line", target: "linux", direction: "S", text: `filler-${index}` });
   }
   flushFrames();
   const promoted = term("slot0").children[0];
@@ -3254,12 +3254,12 @@ class FollowedWindowTest(unittest.TestCase):
   linux.clientHeight = 50;
   for (let batch = 0; batch < 30; batch += 1) {
     for (let index = 0; index < 10; index += 1) {
-      send({ type: "line", target: "linux", direction: "<<<", text: `flood-${batch}-${index}` });
+      send({ type: "line", target: "linux", direction: "R", text: `flood-${batch}-${index}` });
     }
     flushFrames();
     linux.dispatch("scroll");
   }
-  send({ type: "line", target: "linux", direction: "<<<", text: "after-flood" });
+  send({ type: "line", target: "linux", direction: "R", text: "after-flood" });
   flushFrames();
   const rows = linux.children;
   return {
@@ -3288,8 +3288,8 @@ class FollowedWindowTest(unittest.TestCase):
     def test_overflowed_rows_get_a_keyboard_expand_toggle_and_plain_rows_do_not(self):
         result = run_ui_scenario(
             """
-  send({ type: "line", target: "linux", direction: "<<<", text: "short" });
-  send({ type: "line", target: "linux", direction: "<<<", text: "a very long device line" });
+  send({ type: "line", target: "linux", direction: "R", text: "short" });
+  send({ type: "line", target: "linux", direction: "R", text: "a very long device line" });
   const rows = term("slot0").children;
   const longBody = rows[1].children[1];
   longBody.scrollHeight = 72;
@@ -3335,7 +3335,7 @@ class FollowedWindowTest(unittest.TestCase):
 DETACH_1000 = """
   const linux = term("slot0");
   for (let index = 0; index < 1000; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `line-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `line-${index}` });
   }
   flushFrames();
   linux.clientHeight = 400;
@@ -3350,18 +3350,18 @@ DETACH_1000 = """
 DETACH_CAPTURE = """
   const linux = term("slot0");
   for (let index = 0; index < 300; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `pre-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `pre-${index}` });
   }
   send({ type: "exec", phase: "start", id: 7, target: "linux", cmd: "dmesg" });
   for (let index = 0; index < 100; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `cap-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `cap-${index}` });
   }
   send({
     type: "exec", phase: "end", id: 7, target: "linux",
     ended_by: "idle", ms: 12, bytes: 100, truncated: false, ok: true,
   });
   for (let index = 0; index < 700; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `post-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `post-${index}` });
   }
   flushFrames();
   linux.clientHeight = 400;
@@ -3378,11 +3378,11 @@ DETACH_CAPTURE = """
 DETACH_OPEN_CAPTURE = """
   const linux = term("slot0");
   for (let index = 0; index < 800; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `pre-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `pre-${index}` });
   }
   send({ type: "exec", phase: "start", id: 7, target: "linux", cmd: "dmesg" });
   for (let index = 0; index < 100; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `cap-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `cap-${index}` });
   }
   flushFrames();
   linux.clientHeight = 400;
@@ -3417,11 +3417,11 @@ ALIGNED_WITH = """
 DETACH_SPANNING_CAPTURE = """
   const linux = term("slot0");
   for (let index = 0; index < 800; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `pre-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `pre-${index}` });
   }
   send({ type: "exec", phase: "start", id: 7, target: "linux", cmd: "dmesg" });
   for (let index = 0; index < 100; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `cap-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `cap-${index}` });
   }
   flushFrames();
   linux.clientHeight = 400;
@@ -3465,7 +3465,7 @@ CAPTURE_SHAPE = """
   };
   const bufferAndSeal = (count) => {
     for (let index = 0; index < count; index += 1) {
-      send({ type: "line", target: "linux", direction: "<<<", text: `buffered-${index}` });
+      send({ type: "line", target: "linux", direction: "R", text: `buffered-${index}` });
     }
     send({
       type: "exec", phase: "end", id: 7, target: "linux",
@@ -3678,7 +3678,7 @@ class DetachedHistoryWindowTest(unittest.TestCase):
             + SCROLL_TO
             + """
   for (let index = 0; index < 300; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `line-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `line-${index}` });
   }
   flushFrames();
   linux.clientHeight = 400;
@@ -3686,12 +3686,12 @@ class DetachedHistoryWindowTest(unittest.TestCase):
   linux.scrollTop = 100;
   linux.dispatch("scroll");
   for (let index = 0; index < 40; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `omitted-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `omitted-${index}` });
   }
   linux.scrollTop = 99600;
   linux.dispatch("scroll");
   for (let index = 0; index < 500; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `tail-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `tail-${index}` });
   }
   flushFrames();
   linux.scrollTop = 100;
@@ -3730,7 +3730,7 @@ class DetachedHistoryWindowTest(unittest.TestCase):
             """
   const linux = term("slot0");
   for (let index = 0; index < 1000; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `line-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `line-${index}` });
   }
   flushFrames();
   linux.clientHeight = 400;
@@ -3784,7 +3784,7 @@ class DetachedHistoryWindowTest(unittest.TestCase):
   }};
   const linux = term("slot0");
   for (let index = 0; index < 850; index += 1) {{
-    send({{ type: "line", target: "linux", direction: "<<<", text: `line-${{index}}` }});
+    send({{ type: "line", target: "linux", direction: "R", text: `line-${{index}}` }});
   }}
   for (let index = 0; index < {foot_count}; index += 1) {{
     send({{ type: "exec", phase: "start", id: index + 1, target: "linux", cmd: "silent" }});
@@ -3794,7 +3794,7 @@ class DetachedHistoryWindowTest(unittest.TestCase):
     }});
   }}
   for (let index = 850; index < 1000; index += 1) {{
-    send({{ type: "line", target: "linux", direction: "<<<", text: `line-${{index}}` }});
+    send({{ type: "line", target: "linux", direction: "R", text: `line-${{index}}` }});
   }}
   flushFrames();
   linux.clientHeight = 400;
@@ -3866,7 +3866,7 @@ class DetachedHistoryWindowTest(unittest.TestCase):
   const texts = () => linux.children.map((c) => c.textContent);
   const before = texts();
   for (let index = 0; index < 100; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `flood-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `flood-${index}` });
   }
   flushFrames();
   const during = texts();
@@ -3877,7 +3877,7 @@ class DetachedHistoryWindowTest(unittest.TestCase):
   linux.scrollTop = 17600;
   linux.dispatch("scroll");
   flushFrames();
-  send({ type: "line", target: "linux", direction: "<<<", text: "after-reattach" });
+  send({ type: "line", target: "linux", direction: "R", text: "after-reattach" });
   const rows = linux.children;
   const rowTexts = texts();
   return {
@@ -3950,8 +3950,8 @@ class DetachedHistoryWindowTest(unittest.TestCase):
   const linux = term("slot0");
   const rtos = term("slot1");
   for (let index = 0; index < 1000; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `line-${index}` });
-    send({ type: "line", target: "rtos", direction: "<<<", text: `rtos-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `line-${index}` });
+    send({ type: "line", target: "rtos", direction: "R", text: `rtos-${index}` });
   }
   flushFrames();
   linux.clientHeight = 400;
@@ -3960,8 +3960,8 @@ class DetachedHistoryWindowTest(unittest.TestCase):
   linux.dispatch("scroll");
   flushFrames();
   const spacers = (el) => el.children.filter((c) => c.className === "transcript-spacer").length;
-  send({ type: "line", target: "rtos", direction: "<<<", text: "rtos-live" });
-  send({ type: "line", target: "linux", direction: "<<<", text: "linux-omitted" });
+  send({ type: "line", target: "rtos", direction: "R", text: "rtos-live" });
+  send({ type: "line", target: "linux", direction: "R", text: "linux-omitted" });
   const independent = {
     linuxSpacers: spacers(linux),
     rtosSpacers: spacers(rtos),
@@ -3971,7 +3971,7 @@ class DetachedHistoryWindowTest(unittest.TestCase):
   };
   document.getElementById("btn-clear").dispatch("click");
   const cleared = { linux: linux.children.length, rtos: rtos.children.length };
-  send({ type: "line", target: "linux", direction: "<<<", text: "after-clear" });
+  send({ type: "line", target: "linux", direction: "R", text: "after-clear" });
   return {
     independent,
     cleared,
@@ -4064,7 +4064,7 @@ class DetachedHistoryWindowTest(unittest.TestCase):
     firstText: kids()[0].textContent,
     aligned: alignedWith(661, 901),
   };
-  send({ type: "line", target: "linux", direction: "<<<", text: "after-reattach" });
+  send({ type: "line", target: "linux", direction: "R", text: "after-reattach" });
   return {
     sealed,
     rewindowed,
@@ -4350,15 +4350,15 @@ class DetachedHistoryWindowTest(unittest.TestCase):
   scrollTo(3600);
   scrollTo(15500);
   for (let index = 0; index < 5; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `buffered-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `buffered-${index}` });
   }
   // Reattach with the Exec still running, then let a system row and an Operator write
   // barge in before more captured output arrives.
   reattach();
-  send({ type: "line", target: "linux", direction: "---", text: "interleaved-note" });
-  send({ type: "line", target: "linux", direction: ">>>", text: "typed-mid-capture" });
-  send({ type: "line", target: "linux", direction: "<<<", text: "after-note-0" });
-  send({ type: "line", target: "linux", direction: "<<<", text: "after-note-1" });
+  send({ type: "line", target: "linux", direction: "S", text: "interleaved-note" });
+  send({ type: "line", target: "linux", direction: "W", text: "typed-mid-capture" });
+  send({ type: "line", target: "linux", direction: "R", text: "after-note-0" });
+  send({ type: "line", target: "linux", direction: "R", text: "after-note-1" });
   flushFrames();
   const live = shape();
   const liveModel = runShape();
@@ -4476,9 +4476,9 @@ class DetachedHistoryWindowTest(unittest.TestCase):
   document.getElementById("live-depth-500").dispatch("click");
   const linux = term("slot0");
   send({ type: "exec", phase: "start", id: 9, target: "linux", cmd: "one-liner" });
-  send({ type: "line", target: "linux", direction: "<<<", text: "capture-line-0" });
+  send({ type: "line", target: "linux", direction: "R", text: "capture-line-0" });
   for (let index = 0; index < 499; index += 1) {
-    send({ type: "line", target: "linux", direction: "---", text: `filler-${index}` });
+    send({ type: "line", target: "linux", direction: "S", text: `filler-${index}` });
   }
   flushFrames();
   linux.clientHeight = 400;
@@ -4486,7 +4486,7 @@ class DetachedHistoryWindowTest(unittest.TestCase):
   linux.scrollTop = 100;
   linux.dispatch("scroll");
   flushFrames();
-  send({ type: "line", target: "linux", direction: "<<<", text: "buffered-into-capture" });
+  send({ type: "line", target: "linux", direction: "R", text: "buffered-into-capture" });
   send({
     type: "exec", phase: "end", id: 9, target: "linux",
     ended_by: "idle", ms: 5, bytes: 14, truncated: false, ok: true,
@@ -4534,18 +4534,18 @@ class DetachedHistoryWindowTest(unittest.TestCase):
             """
   const linux = term("slot0");
   for (let index = 0; index < 100; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `pre-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `pre-${index}` });
   }
   send({ type: "exec", phase: "start", id: 7, target: "linux", cmd: "dmesg" });
   for (let index = 0; index < 300; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `cap-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `cap-${index}` });
   }
   send({
     type: "exec", phase: "end", id: 7, target: "linux",
     ended_by: "idle", ms: 12, bytes: 300, truncated: false, ok: true,
   });
   for (let index = 0; index < 50; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `post-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `post-${index}` });
   }
   flushFrames();
   linux.clientHeight = 400;
@@ -4579,7 +4579,7 @@ class DetachedHistoryWindowTest(unittest.TestCase):
   };
   const feed = (count, tag) => {
     for (let index = 0; index < count; index += 1) {
-      send({ type: "line", target: "linux", direction: "<<<", text: `${tag}-${index}` });
+      send({ type: "line", target: "linux", direction: "R", text: `${tag}-${index}` });
     }
     flushFrames();
   };
@@ -4639,14 +4639,14 @@ JUMP_CAPTURE_ABOVE = """
   const linux = term("slot0");
   send({ type: "exec", phase: "start", id: 7, target: "linux", cmd: "dmesg" });
   for (let index = 0; index < 100; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `cap-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `cap-${index}` });
   }
   send({
     type: "exec", phase: "end", id: 7, target: "linux",
     ended_by: "idle", ms: 12, bytes: 100, truncated: false, ok: true,
   });
   for (let index = 0; index < 600; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `post-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `post-${index}` });
   }
   flushFrames();
   linux.clientHeight = 400;
@@ -4658,18 +4658,18 @@ JUMP_CAPTURE_ABOVE = """
 JUMP_CAPTURE_BELOW = """
   const linux = term("slot0");
   for (let index = 0; index < 600; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `pre-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `pre-${index}` });
   }
   send({ type: "exec", phase: "start", id: 7, target: "linux", cmd: "dmesg" });
   for (let index = 0; index < 100; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `cap-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `cap-${index}` });
   }
   send({
     type: "exec", phase: "end", id: 7, target: "linux",
     ended_by: "idle", ms: 12, bytes: 100, truncated: false, ok: true,
   });
   for (let index = 0; index < 600; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `post-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `post-${index}` });
   }
   flushFrames();
   linux.clientHeight = 400;
@@ -4686,18 +4686,18 @@ JUMP_CAPTURE_BELOW = """
 JUMP_CAPTURE_NEAR_TAIL = """
   const linux = term("slot0");
   for (let index = 0; index < 993; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `pre-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `pre-${index}` });
   }
   send({ type: "exec", phase: "start", id: 7, target: "linux", cmd: "dmesg" });
   for (let index = 0; index < 20; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `cap-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `cap-${index}` });
   }
   send({
     type: "exec", phase: "end", id: 7, target: "linux",
     ended_by: "idle", ms: 12, bytes: 20, truncated: false, ok: true,
   });
   for (let index = 0; index < 2; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `post-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `post-${index}` });
   }
   flushFrames();
   linux.clientHeight = 400;
@@ -4842,14 +4842,14 @@ class TraceJumpIntoRetainedHistoryTest(unittest.TestCase):
   const linux = term("slot0");
   send({ type: "exec", phase: "start", id: 9, target: "linux", cmd: "dmesg" });
   for (let index = 0; index < 300; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `cap-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `cap-${index}` });
   }
   send({
     type: "exec", phase: "end", id: 9, target: "linux",
     ended_by: "idle", ms: 12, bytes: 300, truncated: false, ok: true,
   });
   for (let index = 0; index < 400; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `filler-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `filler-${index}` });
   }
   flushFrames();
   linux.clientHeight = 400;
@@ -4885,9 +4885,9 @@ class TraceJumpIntoRetainedHistoryTest(unittest.TestCase):
   document.getElementById("live-depth-500").dispatch("click");
   const linux = term("slot0");
   send({ type: "exec", phase: "start", id: 9, target: "linux", cmd: "one-liner" });
-  send({ type: "line", target: "linux", direction: "<<<", text: "capture-line-0" });
+  send({ type: "line", target: "linux", direction: "R", text: "capture-line-0" });
   for (let index = 0; index < 500; index += 1) {
-    send({ type: "line", target: "linux", direction: "---", text: `filler-${index}` });
+    send({ type: "line", target: "linux", direction: "S", text: `filler-${index}` });
   }
   send({
     type: "exec", phase: "end", id: 9, target: "linux",
@@ -4908,7 +4908,7 @@ class TraceJumpIntoRetainedHistoryTest(unittest.TestCase):
     .slice(0, paneModelSpies[0].size())
     .filter((entry) => entry.kind === "foot").length;
   for (let index = 0; index < 600; index += 1) {
-    send({ type: "line", target: "linux", direction: "---", text: `later-${index}` });
+    send({ type: "line", target: "linux", direction: "S", text: `later-${index}` });
   }
   flushFrames();
   const gone = jumpTo(1);
@@ -4944,7 +4944,7 @@ class TraceJumpIntoRetainedHistoryTest(unittest.TestCase):
   await nextTurn();
   send({ type: "exec", phase: "start", id: 5, target: "linux", cmd: "a" });
   for (let index = 0; index < 40; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `cap-linux-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `cap-linux-${index}` });
   }
   send({
     type: "exec", phase: "end", id: 5, target: "linux",
@@ -4952,7 +4952,7 @@ class TraceJumpIntoRetainedHistoryTest(unittest.TestCase):
   });
   send({ type: "exec", phase: "start", id: 5, target: "rtos", cmd: "b" });
   for (let index = 0; index < 40; index += 1) {
-    send({ type: "line", target: "rtos", direction: "<<<", text: `cap-rtos-${index}` });
+    send({ type: "line", target: "rtos", direction: "R", text: `cap-rtos-${index}` });
   }
   send({
     type: "exec", phase: "end", id: 5, target: "rtos",
@@ -5018,18 +5018,18 @@ class TraceJumpIntoRetainedHistoryTest(unittest.TestCase):
   const linux = term("slot0");
   send({ type: "exec", phase: "start", id: 5, target: "linux", cmd: "a" });
   for (let index = 0; index < 100; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `cap-linux-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `cap-linux-${index}` });
   }
   send({
     type: "exec", phase: "end", id: 5, target: "linux",
     ended_by: "idle", ms: 5, bytes: 100, truncated: false, ok: true,
   });
   for (let index = 0; index < 600; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `post-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `post-${index}` });
   }
   send({ type: "exec", phase: "start", id: 5, target: "rtos", cmd: "b" });
   for (let index = 0; index < 40; index += 1) {
-    send({ type: "line", target: "rtos", direction: "<<<", text: `cap-rtos-${index}` });
+    send({ type: "line", target: "rtos", direction: "R", text: `cap-rtos-${index}` });
   }
   send({
     type: "exec", phase: "end", id: 5, target: "rtos",
@@ -5094,7 +5094,7 @@ class TraceJumpIntoRetainedHistoryTest(unittest.TestCase):
   bufferAndSeal(40);
   reattach();
   for (let index = 0; index < 300; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `later-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `later-${index}` });
   }
   flushFrames();
   linux.scrollHeight = 22212;
@@ -5129,7 +5129,7 @@ class TraceJumpIntoRetainedHistoryTest(unittest.TestCase):
             + """
   jumpTo(0);
   const jumped = paneState("slot0");
-  send({ type: "line", target: "linux", direction: "<<<", text: "after-jump" });
+  send({ type: "line", target: "linux", direction: "R", text: "after-jump" });
   flushFrames();
   const held = { ...paneState("slot0"), text: linux.textContent };
   linux.scrollTop = linux.scrollHeight;
@@ -5182,7 +5182,7 @@ class TraceJumpIntoRetainedHistoryTest(unittest.TestCase):
     firstText: rows[1].textContent,
     lastText: rows[rows.length - 2].textContent,
   };
-  send({ type: "line", target: "linux", direction: "<<<", text: "after-jump" });
+  send({ type: "line", target: "linux", direction: "R", text: "after-jump" });
   flushFrames();
   const held = { ...paneState("slot0"), text: linux.textContent };
   linux.scrollTop = 9000;
@@ -5287,25 +5287,25 @@ class TraceJumpIntoRetainedHistoryTest(unittest.TestCase):
   const linux = term("slot0");
   send({ type: "exec", phase: "start", id: 7, target: "linux", cmd: "first" });
   for (let index = 0; index < 100; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `cap-a-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `cap-a-${index}` });
   }
   send({
     type: "exec", phase: "end", id: 7, target: "linux",
     ended_by: "idle", ms: 12, bytes: 100, truncated: false, ok: true,
   });
   for (let index = 0; index < 400; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `mid-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `mid-${index}` });
   }
   send({ type: "exec", phase: "start", id: 8, target: "linux", cmd: "second" });
   for (let index = 0; index < 100; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `cap-b-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `cap-b-${index}` });
   }
   send({
     type: "exec", phase: "end", id: 8, target: "linux",
     ended_by: "idle", ms: 12, bytes: 100, truncated: false, ok: true,
   });
   for (let index = 0; index < 400; index += 1) {
-    send({ type: "line", target: "linux", direction: "<<<", text: `post-${index}` });
+    send({ type: "line", target: "linux", direction: "R", text: `post-${index}` });
   }
   flushFrames();
   linux.clientHeight = 400;

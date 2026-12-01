@@ -131,7 +131,7 @@ consoles. Successful results echo the Target Name and `dut`.
 - `serial_tail(dut, target, n, with_timestamps)`: read one Target's last `n`
   lines of the current Session Log (default 40, max 200); result
   `{ok, dut, target, tail, n}`. Each line is reduced
-  to direction (`<<<` rx, `>>>` tx, `---` system) and text; pass
+  to direction (`R` rx, `W` tx, `S` system) and text; pass
   `with_timestamps: true` to prefix `HH:MM:SS.mmm`. The whole file remains
   `log_url`.
 

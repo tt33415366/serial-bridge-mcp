@@ -41,7 +41,7 @@ The single directory where the Hub writes Bridge-session Target log files and `b
 _Avoid_: log path (alone — ambiguous with a single file), CRT_LOG, transcript root (jargon)
 
 **Session Log**:
-The complete on-disk record of one Target for one entry of its DUT into Bridge Mode, written under the Live Directory as `<DutName>-<TargetName>-YYYY-MM-DD-HHMMSS.log`. The live transcript view and Exec output are bounded subsets of it, not replacements.
+The complete on-disk record of one Target for one entry of its DUT into Bridge Mode, written under the Live Directory as `<DutName>-<TargetName>-YYYY-MM-DD-HHMMSS.log`. Each line is `YYYY-MM-DD HH:MM:SS.mmm <D> [(who)] text`, where `<D>` is `R` (device output), `W` (written to the device), or `S` (system event); the Target is named by the file, not repeated per line. The live transcript view and Exec output are bounded subsets of it, not replacements.
 _Avoid_: saved logs file, log file (alone), transcript (the live view)
 
 **Tail**:

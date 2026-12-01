@@ -34,7 +34,7 @@ class PortWorker:
     def open(self) -> None:
         self._ser = serial.Serial(self.port, self.baud, timeout=0.05)
         self.is_open = True
-        self.hub.append_log(self.name, "---", f"opened {self.port} @ {self.baud}", who="system")
+        self.hub.append_log(self.name, "S", f"opened {self.port} @ {self.baud}", who="system")
 
     def close(self) -> None:
         self.abort_agent_work()
@@ -52,7 +52,7 @@ class PortWorker:
         self._ser = None
         if was:
             try:
-                self.hub.append_log(self.name, "---", f"closed {self.port}", who="system")
+                self.hub.append_log(self.name, "S", f"closed {self.port}", who="system")
             except Exception:
                 pass
 
@@ -105,7 +105,7 @@ class PortWorker:
         self.hub.clear_readiness(self.name)
         self._ser.flush()
         log_text = request.cmd if request.raw is None else f"[raw] {request.raw.hex(' ')}"
-        self.hub.append_log(self.name, ">>>", log_text, who=request.who)
+        self.hub.append_log(self.name, "W", log_text, who=request.who)
         return True
 
     def _service_operator_write(self) -> None:
@@ -119,7 +119,7 @@ class PortWorker:
 
     def _exec_on_tx(self, request: ExecRequest, sent: str) -> None:
         self.hub.clear_readiness(self.name)
-        self.hub.append_log(self.name, ">>>", sent, who=request.who)
+        self.hub.append_log(self.name, "W", sent, who=request.who)
 
     def _log_rx_chunk(self, chunk: bytes) -> None:
         self.hub.observe_rx(self.name, chunk)
@@ -136,11 +136,11 @@ class PortWorker:
                 break
             line = bytes(self._rx_buf[:split_at]).decode("utf-8", errors="replace")
             del self._rx_buf[: split_at + sep_len]
-            self.hub.append_log(self.name, "<<<", line)
+            self.hub.append_log(self.name, "R", line)
         if len(self._rx_buf) > 8192:
             self.hub.append_log(
                 self.name,
-                "<<<",
+                "R",
                 bytes(self._rx_buf).decode("utf-8", errors="replace"),
             )
             self._rx_buf.clear()
@@ -190,12 +190,12 @@ class PortWorker:
                 else:
                     time.sleep(0.02)
             except SerialException as e:
-                self.hub.append_log(self.name, "---", f"SerialException: {e}", who="system")
+                self.hub.append_log(self.name, "S", f"SerialException: {e}", who="system")
                 self.is_open = False
                 self.lost = True
                 self._tx.abort_agents(disconnected=True)
                 self.hub.port_lost(self.name)
                 break
             except Exception as e:
-                self.hub.append_log(self.name, "---", f"error: {e}", who="system")
+                self.hub.append_log(self.name, "S", f"error: {e}", who="system")
                 time.sleep(0.2)

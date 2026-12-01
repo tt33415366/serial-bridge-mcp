@@ -372,7 +372,7 @@ class WorkerExecLifecycleTest(unittest.TestCase):
         self.assertEqual("Exec failed", request.result["error"])
         self.assertIn(
             (
-                ("linux", "---", "SerialException: device disconnected"),
+                ("linux", "S", "SerialException: device disconnected"),
                 {"who": "system"},
             ),
             logs,

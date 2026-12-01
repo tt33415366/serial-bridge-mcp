@@ -37,13 +37,13 @@ class TranscriptViewModuleTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(500);
-              pane.appendLine({ direction: ">>>", text: "hi", who: "you", tstamp: "t1" });
+              pane.appendLine({ direction: "W", text: "hi", who: "you", tstamp: "t1" });
               return pane.entries();
             })()
             """
         )
         self.assertEqual(
-            [{"kind": "line", "direction": ">>>", "text": "hi", "who": "you", "tstamp": "t1", "captureId": None}],
+            [{"kind": "line", "direction": "W", "text": "hi", "who": "you", "tstamp": "t1", "captureId": None}],
             entries,
         )
 
@@ -52,7 +52,7 @@ class TranscriptViewModuleTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(500);
-              pane.appendLine({ direction: "<<<", text: "line", who: "dev", tstamp: "t1", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "line", who: "dev", tstamp: "t1", captureId: 7 });
               return pane.entries();
             })()
             """
@@ -78,7 +78,7 @@ class TranscriptViewModuleTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(500);
-              pane.appendLine({ direction: ">>>", text: "a", who: "you", tstamp: "" });
+              pane.appendLine({ direction: "W", text: "a", who: "you", tstamp: "" });
               pane.appendGap(2);
               return pane.entries().map((e) => e.kind);
             })()
@@ -91,7 +91,7 @@ class TranscriptViewModuleTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(500);
-              pane.appendLine({ direction: "<<<", text: "a", who: "dev", tstamp: "", captureId: 1 });
+              pane.appendLine({ direction: "R", text: "a", who: "dev", tstamp: "", captureId: 1 });
               pane.appendFoot({ captureId: 1, text: "sealed" });
               return pane.countedSize();
             })()
@@ -105,7 +105,7 @@ class TranscriptViewModuleTest(unittest.TestCase):
             (() => {
               const pane = TV.createPane(5000);
               for (let i = 0; i < 2000; i++) {
-                pane.appendLine({ direction: ">>>", text: String(i), who: "you", tstamp: "" });
+                pane.appendLine({ direction: "W", text: String(i), who: "you", tstamp: "" });
               }
               let captureIdReads = 0;
               for (const entry of pane.entries()) {
@@ -129,9 +129,9 @@ class TranscriptViewModuleTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(2);
-              pane.appendLine({ direction: ">>>", text: "1", who: "you", tstamp: "" });
-              pane.appendLine({ direction: ">>>", text: "2", who: "you", tstamp: "" });
-              pane.appendLine({ direction: ">>>", text: "3", who: "you", tstamp: "" });
+              pane.appendLine({ direction: "W", text: "1", who: "you", tstamp: "" });
+              pane.appendLine({ direction: "W", text: "2", who: "you", tstamp: "" });
+              pane.appendLine({ direction: "W", text: "3", who: "you", tstamp: "" });
               return { entries: pane.entries().map((e) => e.text), counted: pane.countedSize() };
             })()
             """
@@ -144,7 +144,7 @@ class TranscriptViewModuleTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(1);
-              pane.appendLine({ direction: ">>>", text: "1", who: "you", tstamp: "" });
+              pane.appendLine({ direction: "W", text: "1", who: "you", tstamp: "" });
               pane.appendGap(50);
               return { entries: pane.entries().map((e) => e.kind), counted: pane.countedSize() };
             })()
@@ -158,15 +158,15 @@ class TranscriptViewModuleTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(1);
-              pane.appendLine({ direction: "<<<", text: "a", who: "dev", tstamp: "", captureId: 1 });
+              pane.appendLine({ direction: "R", text: "a", who: "dev", tstamp: "", captureId: 1 });
               pane.appendFoot({ captureId: 1, text: "sealed-1" });
-              pane.appendLine({ direction: ">>>", text: "b", who: "you", tstamp: "" });
+              pane.appendLine({ direction: "W", text: "b", who: "you", tstamp: "" });
               return pane.entries();
             })()
             """
         )
         self.assertEqual(
-            [{"kind": "line", "direction": ">>>", "text": "b", "who": "you", "tstamp": "", "captureId": None}],
+            [{"kind": "line", "direction": "W", "text": "b", "who": "you", "tstamp": "", "captureId": None}],
             result,
         )
 
@@ -182,9 +182,9 @@ class TranscriptViewModuleTest(unittest.TestCase):
             (() => {
               const pane = TV.createPane(2);
               pane.appendFoot({ captureId: 1, text: "sealed-1" });
-              pane.appendLine({ direction: "<<<", text: "a", who: "dev", tstamp: "", captureId: 1 });
-              pane.appendLine({ direction: "<<<", text: "b", who: "dev", tstamp: "", captureId: 1 });
-              pane.appendLine({ direction: ">>>", text: "c", who: "you", tstamp: "" });
+              pane.appendLine({ direction: "R", text: "a", who: "dev", tstamp: "", captureId: 1 });
+              pane.appendLine({ direction: "R", text: "b", who: "dev", tstamp: "", captureId: 1 });
+              pane.appendLine({ direction: "W", text: "c", who: "you", tstamp: "" });
               return pane.entries().map((e) => e.kind);
             })()
             """
@@ -196,16 +196,16 @@ class TranscriptViewModuleTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(5);
-              pane.appendLine({ direction: ">>>", text: "1", who: "you", tstamp: "" });
-              pane.appendLine({ direction: ">>>", text: "2", who: "you", tstamp: "" });
-              pane.appendLine({ direction: ">>>", text: "3", who: "you", tstamp: "" });
+              pane.appendLine({ direction: "W", text: "1", who: "you", tstamp: "" });
+              pane.appendLine({ direction: "W", text: "2", who: "you", tstamp: "" });
+              pane.appendLine({ direction: "W", text: "3", who: "you", tstamp: "" });
               pane.setBudget(1);
               return pane.entries();
             })()
             """
         )
         self.assertEqual(
-            [{"kind": "line", "direction": ">>>", "text": "3", "who": "you", "tstamp": "", "captureId": None}],
+            [{"kind": "line", "direction": "W", "text": "3", "who": "you", "tstamp": "", "captureId": None}],
             entries,
         )
 
@@ -214,7 +214,7 @@ class TranscriptViewModuleTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(5);
-              pane.appendLine({ direction: ">>>", text: "1", who: "you", tstamp: "" });
+              pane.appendLine({ direction: "W", text: "1", who: "you", tstamp: "" });
               pane.appendGap(2);
               pane.clear();
               return { entries: pane.entries(), counted: pane.countedSize() };
@@ -229,9 +229,9 @@ class TranscriptViewModuleTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(5);
-              pane.appendLine({ direction: ">>>", text: "1", who: "you", tstamp: "" });
+              pane.appendLine({ direction: "W", text: "1", who: "you", tstamp: "" });
               const snapshot = pane.entries();
-              snapshot.push({ kind: "line", direction: ">>>", text: "mutated", who: "you", tstamp: "", captureId: null });
+              snapshot.push({ kind: "line", direction: "W", text: "mutated", who: "you", tstamp: "", captureId: null });
               return pane.entries().length;
             })()
             """
@@ -245,7 +245,7 @@ class TranscriptViewModuleTest(unittest.TestCase):
               const budget = 5;
               const pane = TV.createPane(budget);
               for (let i = 0; i < 500; i++) {
-                pane.appendLine({ direction: ">>>", text: String(i), who: "you", tstamp: "" });
+                pane.appendLine({ direction: "W", text: String(i), who: "you", tstamp: "" });
               }
               return {
                 texts: pane.entries().map((e) => e.text),
@@ -272,7 +272,7 @@ class TranscriptViewModuleTest(unittest.TestCase):
               try {
                 const pane = TV.createPane(3);
                 for (let i = 0; i < 1000; i++) {
-                  pane.appendLine({ direction: ">>>", text: String(i), who: "you", tstamp: "" });
+                  pane.appendLine({ direction: "W", text: String(i), who: "you", tstamp: "" });
                 }
                 return spliceCalls;
               } finally {
@@ -290,7 +290,7 @@ class TranscriptViewWindowHelpersTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(500);
-              pane.appendLine({ direction: "<<<", text: "a", who: "dev", tstamp: "", captureId: 1 });
+              pane.appendLine({ direction: "R", text: "a", who: "dev", tstamp: "", captureId: 1 });
               pane.appendFoot({ captureId: 1, text: "sealed" });
               pane.appendGap(4);
               return pane.size();
@@ -305,7 +305,7 @@ class TranscriptViewWindowHelpersTest(unittest.TestCase):
             (() => {
               const pane = TV.createPane(3);
               for (let i = 0; i < 50; i++) {
-                pane.appendLine({ direction: ">>>", text: String(i), who: "you", tstamp: "" });
+                pane.appendLine({ direction: "W", text: String(i), who: "you", tstamp: "" });
               }
               return { size: pane.size(), counted: pane.countedSize() };
             })()
@@ -320,7 +320,7 @@ class TranscriptViewWindowHelpersTest(unittest.TestCase):
             (() => {
               const pane = TV.createPane(500);
               for (let i = 0; i < 10; i++) {
-                pane.appendLine({ direction: ">>>", text: `t${i}`, who: "you", tstamp: "" });
+                pane.appendLine({ direction: "W", text: `t${i}`, who: "you", tstamp: "" });
               }
               return pane.slice(3, 6).map((e) => e.text);
             })()
@@ -334,7 +334,7 @@ class TranscriptViewWindowHelpersTest(unittest.TestCase):
             (() => {
               const pane = TV.createPane(5);
               for (let i = 0; i < 20; i++) {
-                pane.appendLine({ direction: ">>>", text: `t${i}`, who: "you", tstamp: "" });
+                pane.appendLine({ direction: "W", text: `t${i}`, who: "you", tstamp: "" });
               }
               return pane.slice(0, 2).map((e) => e.text);
             })()
@@ -348,7 +348,7 @@ class TranscriptViewWindowHelpersTest(unittest.TestCase):
             (() => {
               const pane = TV.createPane(500);
               for (let i = 0; i < 4; i++) {
-                pane.appendLine({ direction: ">>>", text: `t${i}`, who: "you", tstamp: "" });
+                pane.appendLine({ direction: "W", text: `t${i}`, who: "you", tstamp: "" });
               }
               return {
                 past: pane.slice(2, 99).map((e) => e.text),
@@ -367,7 +367,7 @@ class TranscriptViewWindowHelpersTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(500);
-              pane.appendLine({ direction: ">>>", text: "a", who: "you", tstamp: "" });
+              pane.appendLine({ direction: "W", text: "a", who: "you", tstamp: "" });
               pane.slice(0, 1).push({ kind: "line" });
               return pane.size();
             })()
@@ -551,10 +551,10 @@ class TranscriptViewCaptureOrderTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(500);
-              pane.appendLine({ direction: "<<<", text: "before", tstamp: "t0" });
-              pane.appendLine({ direction: "<<<", text: "cap-0", tstamp: "t1", captureId: 7 });
-              pane.appendLine({ direction: "<<<", text: "cap-1", tstamp: "t2", captureId: 7 });
-              pane.appendLine({ direction: "<<<", text: "cap-2", tstamp: "t3", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "before", tstamp: "t0" });
+              pane.appendLine({ direction: "R", text: "cap-0", tstamp: "t1", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "cap-1", tstamp: "t2", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "cap-2", tstamp: "t3", captureId: 7 });
               pane.appendFoot({ captureId: 7, text: "sealed" });
               pane.appendGap(8);
               const before = pane.countedSize();
@@ -591,12 +591,12 @@ class TranscriptViewCaptureOrderTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(4);
-              pane.appendLine({ direction: "<<<", text: "cap-0", captureId: 7 });
-              pane.appendLine({ direction: "<<<", text: "cap-1", captureId: 7 });
-              pane.appendLine({ direction: "<<<", text: "cap-2", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "cap-0", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "cap-1", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "cap-2", captureId: 7 });
               pane.appendFoot({ captureId: 7, text: "sealed" });
-              pane.appendLine({ direction: "<<<", text: "after-0" });
-              pane.appendLine({ direction: "<<<", text: "after-1" });
+              pane.appendLine({ direction: "R", text: "after-0" });
+              pane.appendLine({ direction: "R", text: "after-1" });
               pane.appendGap(3);
               const trimmed = pane.entries().map((e) => e.kind + ":" + (e.text || e.count));
               pane.moveCaptureToEnd(7);
@@ -625,8 +625,8 @@ class TranscriptViewCaptureOrderTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(500);
-              pane.appendLine({ direction: "<<<", text: "a" });
-              pane.appendLine({ direction: "<<<", text: "b" });
+              pane.appendLine({ direction: "R", text: "a" });
+              pane.appendLine({ direction: "R", text: "b" });
               pane.moveCaptureToEnd(7);
               pane.moveCaptureToEnd(null);
               return {
@@ -644,10 +644,10 @@ class TranscriptViewCaptureOrderTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(500);
-              pane.appendLine({ direction: "<<<", text: "cap-0", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "cap-0", captureId: 7 });
               pane.appendFoot({ captureId: 7, text: "sealed" });
-              pane.appendLine({ direction: "<<<", text: "replay-0", captureId: 7 });
-              pane.appendLine({ direction: "<<<", text: "replay-1", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "replay-0", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "replay-1", captureId: 7 });
               return {
                 counted: pane.countedSize(),
                 shape: pane.entries().map((e) => e.kind + ":" + e.text),
@@ -666,11 +666,11 @@ class TranscriptViewCaptureOrderTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(500);
-              pane.appendLine({ direction: "<<<", text: "running-0", captureId: 7 });
-              pane.appendLine({ direction: "<<<", text: "running-1", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "running-0", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "running-1", captureId: 7 });
               pane.appendFoot({ captureId: 7, text: "sealed-7" });
-              pane.appendLine({ direction: "<<<", text: "plain" });
-              pane.appendLine({ direction: "<<<", text: "other", captureId: 9 });
+              pane.appendLine({ direction: "R", text: "plain" });
+              pane.appendLine({ direction: "R", text: "other", captureId: 9 });
               return pane.entries().map((e) => e.kind + ":" + e.text);
             })()
             """
@@ -693,15 +693,15 @@ class TranscriptViewCaptureOrderTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(5);
-              pane.appendLine({ direction: "<<<", text: "old-0" });
-              pane.appendLine({ direction: "<<<", text: "old-1" });
-              pane.appendLine({ direction: "<<<", text: "cap-0", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "old-0" });
+              pane.appendLine({ direction: "R", text: "old-1" });
+              pane.appendLine({ direction: "R", text: "cap-0", captureId: 7 });
               pane.appendFoot({ captureId: 7, text: "sealed" });
               pane.appendGap(2);
               pane.moveCaptureToEnd(7);
               const moved = pane.entries().map((e) => e.kind + ":" + (e.text || e.count));
-              pane.appendLine({ direction: "<<<", text: "replay-0", captureId: 7 });
-              pane.appendLine({ direction: "<<<", text: "replay-1", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "replay-0", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "replay-1", captureId: 7 });
               return {
                 moved,
                 counted: pane.countedSize(),
@@ -736,12 +736,12 @@ class TranscriptViewCaptureOrderTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(2);
-              pane.appendLine({ direction: "<<<", text: "cap-0", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "cap-0", captureId: 7 });
               pane.appendFoot({ captureId: 7, text: "sealed" });
-              pane.appendLine({ direction: "<<<", text: "a" });
-              pane.appendLine({ direction: "<<<", text: "b" });
+              pane.appendLine({ direction: "R", text: "a" });
+              pane.appendLine({ direction: "R", text: "b" });
               const dropped = pane.entries().map((e) => e.kind + ":" + e.text);
-              pane.appendLine({ direction: "<<<", text: "replay-0", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "replay-0", captureId: 7 });
               return {
                 dropped,
                 counted: pane.countedSize(),
@@ -767,11 +767,11 @@ class TranscriptViewCaptureContiguityTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(500);
-              pane.appendLine({ direction: "<<<", text: "cap-0", captureId: 7 });
-              pane.appendLine({ direction: "---", text: "note" });
-              pane.appendLine({ direction: "<<<", text: "cap-1", captureId: 7 });
-              pane.appendLine({ direction: ">>>", text: "typed" });
-              pane.appendLine({ direction: "<<<", text: "cap-2", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "cap-0", captureId: 7 });
+              pane.appendLine({ direction: "S", text: "note" });
+              pane.appendLine({ direction: "R", text: "cap-1", captureId: 7 });
+              pane.appendLine({ direction: "W", text: "typed" });
+              pane.appendLine({ direction: "R", text: "cap-2", captureId: 7 });
               return {
                 counted: pane.countedSize(),
                 shape: pane.entries().map((e) => e.direction + ":" + e.text),
@@ -781,7 +781,7 @@ class TranscriptViewCaptureContiguityTest(unittest.TestCase):
         )
         self.assertEqual(5, result["counted"])
         self.assertEqual(
-            ["<<<:cap-0", "<<<:cap-1", "<<<:cap-2", "---:note", ">>>:typed"],
+            ["R:cap-0", "R:cap-1", "R:cap-2", "S:note", "W:typed"],
             result["shape"],
         )
 
@@ -790,8 +790,8 @@ class TranscriptViewCaptureContiguityTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(500);
-              pane.appendLine({ direction: "<<<", text: "cap-0", captureId: 7 });
-              pane.appendLine({ direction: ">>>", text: "typed" });
+              pane.appendLine({ direction: "R", text: "cap-0", captureId: 7 });
+              pane.appendLine({ direction: "W", text: "typed" });
               pane.appendFoot({ captureId: 7, text: "sealed" });
               return pane.entries().map((e) => e.kind + ":" + e.text);
             })()
@@ -806,7 +806,7 @@ class TranscriptViewCaptureContiguityTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(500);
-              pane.appendLine({ direction: "<<<", text: "cap-0", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "cap-0", captureId: 7 });
               pane.appendFoot({ captureId: 7, text: "sealed" });
               pane.appendFoot({ captureId: 7, text: "sealed again" });
               return pane.entries().map((e) => e.kind + ":" + e.text);
@@ -820,12 +820,12 @@ class TranscriptViewCaptureContiguityTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(500);
-              pane.appendLine({ direction: "<<<", text: "a-0", captureId: 7 });
-              pane.appendLine({ direction: "<<<", text: "b-0", captureId: 9 });
-              pane.appendLine({ direction: "<<<", text: "a-1", captureId: 7 });
-              pane.appendLine({ direction: "<<<", text: "b-1", captureId: 9 });
+              pane.appendLine({ direction: "R", text: "a-0", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "b-0", captureId: 9 });
+              pane.appendLine({ direction: "R", text: "a-1", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "b-1", captureId: 9 });
               pane.appendFoot({ captureId: 7, text: "sealed-a" });
-              pane.appendLine({ direction: "<<<", text: "b-2", captureId: 9 });
+              pane.appendLine({ direction: "R", text: "b-2", captureId: 9 });
               return pane.entries().map((e) => e.kind + ":" + e.text);
             })()
             """
@@ -849,11 +849,11 @@ class TranscriptViewCaptureContiguityTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(2);
-              pane.appendLine({ direction: "<<<", text: "cap-0", captureId: 7 });
-              pane.appendLine({ direction: "---", text: "note-0" });
-              pane.appendLine({ direction: "---", text: "note-1" });
+              pane.appendLine({ direction: "R", text: "cap-0", captureId: 7 });
+              pane.appendLine({ direction: "S", text: "note-0" });
+              pane.appendLine({ direction: "S", text: "note-1" });
               const trimmed = pane.entries().map((e) => e.text);
-              pane.appendLine({ direction: "<<<", text: "cap-1", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "cap-1", captureId: 7 });
               return { trimmed, shape: pane.entries().map((e) => e.text) };
             })()
             """
@@ -868,11 +868,11 @@ class TranscriptViewCaptureContiguityTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(4);
-              pane.appendLine({ direction: "<<<", text: "cap-0", captureId: 7 });
-              pane.appendLine({ direction: "---", text: "note" });
-              pane.appendLine({ direction: "<<<", text: "cap-1", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "cap-0", captureId: 7 });
+              pane.appendLine({ direction: "S", text: "note" });
+              pane.appendLine({ direction: "R", text: "cap-1", captureId: 7 });
               pane.appendGap(6);
-              pane.appendLine({ direction: "<<<", text: "cap-2", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "cap-2", captureId: 7 });
               return {
                 counted: pane.countedSize(),
                 size: pane.size(),
@@ -903,19 +903,19 @@ class TranscriptViewCaptureContiguityTest(unittest.TestCase):
               };
               try {
                 for (let i = 0; i < 2000; i += 1) {
-                  pane.appendLine({ direction: "<<<", text: `plain-${i}` });
+                  pane.appendLine({ direction: "R", text: `plain-${i}` });
                 }
                 const afterPlain = splices;
                 for (let i = 0; i < 2000; i += 1) {
-                  pane.appendLine({ direction: "<<<", text: `cap-${i}`, captureId: 7 });
+                  pane.appendLine({ direction: "R", text: `cap-${i}`, captureId: 7 });
                 }
                 const afterRun = splices;
                 pane.appendFoot({ captureId: 7, text: "sealed" });
                 const afterFoot = splices;
-                pane.appendLine({ direction: "<<<", text: "replay", captureId: 7 });
+                pane.appendLine({ direction: "R", text: "replay", captureId: 7 });
                 const afterReplay = splices;
-                pane.appendLine({ direction: "---", text: "note" });
-                pane.appendLine({ direction: "<<<", text: "rejoin", captureId: 7 });
+                pane.appendLine({ direction: "S", text: "note" });
+                pane.appendLine({ direction: "R", text: "rejoin", captureId: 7 });
                 return {
                   afterPlain,
                   afterRun,
@@ -950,11 +950,11 @@ class TranscriptViewCaptureRangeTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(500);
-              pane.appendLine({ direction: "<<<", text: "before" });
-              pane.appendLine({ direction: "<<<", text: "cap-0", captureId: 7 });
-              pane.appendLine({ direction: "<<<", text: "cap-1", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "before" });
+              pane.appendLine({ direction: "R", text: "cap-0", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "cap-1", captureId: 7 });
               pane.appendFoot({ captureId: 7, text: "sealed" });
-              pane.appendLine({ direction: "<<<", text: "after" });
+              pane.appendLine({ direction: "R", text: "after" });
               return { range: pane.captureRange(7), size: pane.size() };
             })()
             """
@@ -968,10 +968,10 @@ class TranscriptViewCaptureRangeTest(unittest.TestCase):
             (() => {
               const pane = TV.createPane(500);
               for (let i = 0; i < 4; i += 1) {
-                pane.appendLine({ direction: "<<<", text: `pre-${i}` });
+                pane.appendLine({ direction: "R", text: `pre-${i}` });
               }
               for (let i = 0; i < 3; i += 1) {
-                pane.appendLine({ direction: "<<<", text: `cap-${i}`, captureId: 7 });
+                pane.appendLine({ direction: "R", text: `cap-${i}`, captureId: 7 });
               }
               pane.appendFoot({ captureId: 7, text: "sealed" });
               const range = pane.captureRange(7);
@@ -987,11 +987,11 @@ class TranscriptViewCaptureRangeTest(unittest.TestCase):
             (() => {
               const pane = TV.createPane(3);
               for (let i = 0; i < 3; i += 1) {
-                pane.appendLine({ direction: "<<<", text: `cap-${i}`, captureId: 7 });
+                pane.appendLine({ direction: "R", text: `cap-${i}`, captureId: 7 });
               }
               pane.appendFoot({ captureId: 7, text: "sealed" });
-              pane.appendLine({ direction: "<<<", text: "after-0" });
-              pane.appendLine({ direction: "<<<", text: "after-1" });
+              pane.appendLine({ direction: "R", text: "after-0" });
+              pane.appendLine({ direction: "R", text: "after-1" });
               const range = pane.captureRange(7);
               return { range, first: pane.slice(range.first, range.first + 1)[0].text };
             })()
@@ -1007,9 +1007,9 @@ class TranscriptViewCaptureRangeTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(2);
-              pane.appendLine({ direction: "<<<", text: "cap-0", captureId: 7 });
-              pane.appendLine({ direction: "<<<", text: "after-0" });
-              pane.appendLine({ direction: "<<<", text: "after-1" });
+              pane.appendLine({ direction: "R", text: "cap-0", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "after-0" });
+              pane.appendLine({ direction: "R", text: "after-1" });
               pane.appendFoot({ captureId: 7, text: "sealed" });
               return {
                 range: pane.captureRange(7),
@@ -1029,8 +1029,8 @@ class TranscriptViewCaptureRangeTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(500);
-              pane.appendLine({ direction: "<<<", text: "a" });
-              pane.appendLine({ direction: "<<<", text: "cap-0", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "a" });
+              pane.appendLine({ direction: "R", text: "cap-0", captureId: 7 });
               return [pane.captureRange(9), pane.captureRange(null)];
             })()
             """
@@ -1042,8 +1042,8 @@ class TranscriptViewCaptureRangeTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(500);
-              pane.appendLine({ direction: "<<<", text: "cap-0", captureId: 7 });
-              pane.appendLine({ direction: "<<<", text: "cap-1", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "cap-0", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "cap-1", captureId: 7 });
               pane.appendFoot({ captureId: 7, text: "sealed" });
               const before = pane.captureRange(7);
               pane.appendGap(8);
@@ -1064,7 +1064,7 @@ class TranscriptViewCaptureRangeTest(unittest.TestCase):
             """
             (() => {
               const pane = TV.createPane(500);
-              pane.appendLine({ direction: "<<<", text: "cap-0", captureId: 7 });
+              pane.appendLine({ direction: "R", text: "cap-0", captureId: 7 });
               const range = pane.captureRange(7);
               range.first = 99;
               return {

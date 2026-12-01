@@ -24,7 +24,7 @@ class LineCoalescerTest(unittest.TestCase):
         return {
             "type": "line",
             "target": target,
-            "direction": "<<<",
+            "direction": "R",
             "who": "",
             "text": text,
             "ts": "12:00:00.000",
@@ -58,7 +58,7 @@ class LineCoalescerTest(unittest.TestCase):
             {
                 "type": "line",
                 "target": "linux",
-                "direction": "<<<",
+                "direction": "R",
                 "who": "",
                 "text": "only",
                 "ts": "12:00:00.000",

@@ -230,12 +230,12 @@ class McpHttpTest(unittest.TestCase):
                 )
 
         self.assertEqual(
-            ">>> (agent) svc_app get_flicker 0\n<<< a:\\> [CAPP|OK]: view 0",
+            "W (agent) svc_app get_flicker 0\nR a:\\> [CAPP|OK]: view 0",
             compact.json()["result"]["structuredContent"]["tail"],
         )
         self.assertEqual(
-            "19:56:06.593 >>> (agent) svc_app get_flicker 0\n"
-            "19:56:06.647 <<< a:\\> [CAPP|OK]: view 0",
+            "19:56:06.593 W (agent) svc_app get_flicker 0\n"
+            "19:56:06.647 R a:\\> [CAPP|OK]: view 0",
             timed.json()["result"]["structuredContent"]["tail"],
         )
         self.assertEqual(("tail", "linux", 40, True, True), fake_hub.calls[-2])

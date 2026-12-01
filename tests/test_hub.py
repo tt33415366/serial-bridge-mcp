@@ -83,7 +83,7 @@ class WorkerHub:
         self.fail_tx_log = fail_tx_log
 
     def append_log(self, target, direction, text, who=""):
-        if direction == ">>>" and self.fail_tx_log:
+        if direction == "W" and self.fail_tx_log:
             self.fail_tx_log = False
             raise RuntimeError("TX log failed")
 
@@ -765,7 +765,7 @@ class HubTest(unittest.TestCase):
                     mock_dt.now.return_value = session_time
                     hub.start_bridge()
                 old_log = live / "dut-linux-2026-08-18-150405.log"
-                hub.append_log("linux", "<<<", "before rename")
+                hub.append_log("linux", "R", "before rename")
                 self.assertTrue(old_log.is_file())
                 hub.stop_bridge()
 
@@ -796,7 +796,7 @@ class HubTest(unittest.TestCase):
                     mock_dt.now.return_value = datetime(2026, 8, 18, 16, 0, 0)
                     hub.start_bridge()
                 new_log = live / "dut-embedded-2026-08-18-160000.log"
-                hub.append_log("embedded", "<<<", "after rename")
+                hub.append_log("embedded", "R", "after rename")
                 self.assertTrue(new_log.is_file())
                 self.assertIn("after rename", new_log.read_text(encoding="utf-8"))
 
@@ -1217,16 +1217,31 @@ class HubSerialTailTest(unittest.TestCase):
             timed = hub.tail("dut", "linux", with_timestamps=True)
 
         self.assertEqual(
-            ">>> (agent) cat /tmp/x\n<<< # cat /tmp/x\n--- (system) closed COM3\nnot a log line",
+            "W (agent) cat /tmp/x\nR # cat /tmp/x\nS (system) closed COM3\nnot a log line",
             compact["tail"],
         )
         self.assertEqual(
-            "19:50:09.121 >>> (agent) cat /tmp/x\n"
-            "19:50:09.174 <<< # cat /tmp/x\n"
-            "19:50:09.175 --- (system) closed COM3\n"
+            "19:50:09.121 W (agent) cat /tmp/x\n"
+            "19:50:09.174 R # cat /tmp/x\n"
+            "19:50:09.175 S (system) closed COM3\n"
             "not a log line",
             timed["tail"],
         )
+
+    def test_tail_compacts_new_format_and_keeps_bracketed_text(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            log = Path(temp_dir) / "linux.log"
+            log.write_text(
+                "2026-11-30 10:20:23.853 R [11-30 10:20:26.610] [WARN] x\n"
+                "2026-11-30 10:20:24.000 W (agent) ls\n",
+                encoding="utf-8",
+            )
+            hub = Hub(make_config())
+            hub.ports["linux"]["log"] = log
+
+            result = hub.tail("dut", "linux")
+
+        self.assertEqual("R [11-30 10:20:26.610] [WARN] x\nW (agent) ls", result["tail"])
 
     def test_tail_rejects_n_outside_1_to_200(self):
         hub = Hub(make_config())
@@ -1398,7 +1413,7 @@ class LiveDirectoryTest(unittest.TestCase):
                     mock_dt.now.return_value = session_time
                     hub.start_bridge()
                 old_log = old_live / "dut-linux-2026-08-18-110000.log"
-                hub.append_log("linux", "<<<", "old dir")
+                hub.append_log("linux", "R", "old dir")
                 hub.stop_bridge()
 
                 hub.config.live_dir = new_live
@@ -1440,7 +1455,7 @@ class TranscriptEscapeTest(unittest.TestCase):
                     hub.start_bridge()
                 emitted = []
                 with patch.object(hub, "emit", emitted.append):
-                    hub.append_log("linux", "<<<", colored)
+                    hub.append_log("linux", "R", colored)
 
                 logged = (live / "dut-linux-2026-08-18-140000.log").read_text(encoding="utf-8")
 

@@ -70,14 +70,14 @@ class TranscriptTest(unittest.TestCase):
             with patch("serial_bridge.hub.transcript.ts", return_value="09:30:45.123"):
                 transcript.append_log(
                     "linux",
-                    "<<<",
+                    "R",
                     "\x1b[1;34mbin\x1b[m\tdata\x08\x1b[2K",
                     who="agent",
                 )
 
             logged = ports["linux"]["log"].read_text(encoding="utf-8")
             self.assertEqual(
-                "2026-08-19 09:30:45.123 <<< [LINUX] (agent) bin\tdata\n",
+                "2026-08-19 09:30:45.123 R (agent) bin\tdata\n",
                 logged,
             )
             self.assertEqual(
@@ -85,7 +85,7 @@ class TranscriptTest(unittest.TestCase):
                     "type": "line",
                     "target": "linux",
                     "dut": "dut",
-                    "direction": "<<<",
+                    "direction": "R",
                     "who": "agent",
                     "text": "\x1b[1;34mbin\x1b[m\tdata\x1b[2K",
                     "ts": "09:30:45.123",
@@ -109,7 +109,7 @@ class TranscriptTest(unittest.TestCase):
             )
             transcript.assign_session_logs()
 
-            transcript.append_log("beta/linux", "<<<", "hello")
+            transcript.append_log("beta/linux", "R", "hello")
 
             self.assertEqual("beta/linux", emitted[0]["target"])
             self.assertEqual("beta", emitted[0]["dut"])
@@ -155,12 +155,12 @@ class HubTranscriptDelegationTest(unittest.TestCase):
                 ) as session_log_path,
                 patch.object(hub._transcript, "assign_session_logs") as assign_logs,
             ):
-                hub.append_log("linux", "<<<", "line", who="agent")
+                hub.append_log("linux", "R", "line", who="agent")
                 result = hub.get_tail("linux", 10)
                 path = hub._session_log_path("linux", session_time)
                 hub._assign_session_logs(session_time)
 
-            append_log.assert_called_once_with("linux", "<<<", "line", "agent")
+            append_log.assert_called_once_with("linux", "R", "line", "agent")
             get_tail.assert_called_once_with("linux", 10)
             session_log_path.assert_called_once_with("linux", session_time)
             assign_logs.assert_called_once_with(session_time)

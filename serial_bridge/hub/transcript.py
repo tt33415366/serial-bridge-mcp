@@ -11,11 +11,13 @@ from typing import Any
 from serial_bridge.constants import TAIL_DEFAULT_N, TAIL_MAX_N
 from serial_bridge.hub.text import sanitize_display, strip_ansi, ts
 
-# "2026-09-16 19:56:06.647 <<< [RTOS] (agent) text" as written by append_log.
+# "2026-09-16 19:56:06.647 R (agent) text" as written by append_log. The legacy
+# form "... <<< [RTOS] (agent) text" is still parsed and normalised to R/W/S.
 _LOG_LINE = re.compile(
     r"^\d{4}-\d{2}-\d{2} (?P<time>\d{2}:\d{2}:\d{2}\.\d{3}) "
-    r"(?P<direction>\S+) \[[^\]]*\](?P<rest>.*)$"
+    r"(?:(?P<legacy><<<|>>>|---) \[[^\]]*\]|(?P<direction>[RWS])(?=\s|$))(?P<rest>.*)$"
 )
+_LEGACY_DIRECTION = {"<<<": "R", ">>>": "W", "---": "S"}
 
 
 def compact_tail_line(line: str, with_timestamps: bool = False) -> str:
@@ -27,7 +29,9 @@ def compact_tail_line(line: str, with_timestamps: bool = False) -> str:
     match = _LOG_LINE.match(line)
     if match is None:
         return line
-    compact = match.group("direction") + match.group("rest")
+    legacy = match.group("legacy")
+    direction = _LEGACY_DIRECTION[legacy] if legacy else match.group("direction")
+    compact = direction + match.group("rest")
     if with_timestamps:
         compact = f"{match.group('time')} {compact}"
     return compact
@@ -129,10 +133,8 @@ class Transcript:
         log_path = cfg.get("log")
         if log_path is None:
             raise RuntimeError(f"no session log assigned for target {target!r}")
-        line = (
-            f"{self._now().strftime('%Y-%m-%d %H:%M:%S.%f')[:-3]} "
-            f"{direction} [{cfg['title'].upper()}]"
-        )
+        # The Target is in the Session Log filename; omit its title per line.
+        line = f"{self._now().strftime('%Y-%m-%d %H:%M:%S.%f')[:-3]} {direction}"
         if who:
             line += f" ({who})"
         line += f" {strip_ansi(text).rstrip()}\n"
